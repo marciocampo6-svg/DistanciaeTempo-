@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KM e Horas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="container">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">Gestão de atendimento</p>
+                <h1>Cadastre técnicos e lojas</h1>
+                <p class="subtitle">Veja a distância e o tempo estimado para cada técnico chegar até cada loja.</p>
+            </div>
+            <div class="card speed-card">
+                <label for="speed">Velocidade média</label>
+                <div class="speed-box">
+                    <input id="speed" type="number" min="1" value="40" step="1">
+                    <span>km/h</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="forms-grid">
+            <form id="technician-form" class="panel">
+                <h2>Novo técnico</h2>
+                <input type="hidden" id="technician-edit-id" value="">
+                <label>
+                    Nome
+                    <input id="technician-name" type="text" placeholder="Ex.: João Silva" required>
+                </label>
+                <label>
+                    Localidade
+                    <input id="technician-locality" type="text" placeholder="Ex.: São Paulo, SP" required>
+                </label>
+                <label>
+                    Endereço
+                    <input id="technician-address" type="text" placeholder="Ex.: Rua A, 123">
+                </label>
+                <div class="form-actions">
+                    <button type="submit">Adicionar técnico</button>
+                    <button type="button" id="technician-cancel-edit" class="secondary-btn hidden">Cancelar</button>
+                </div>
+                <div class="import-box">
+                    <label for="technician-batch-input">Adicionar vários técnicos</label>
+                    <textarea id="technician-batch-input" rows="5" placeholder="Ex.: João Silva | São Paulo, SP&#10;Maria Souza | Campinas, SP"></textarea>
+                    <button type="button" id="technician-batch-btn" class="secondary-btn">Adicionar lista</button>
+                    <small>Cole direto do Excel/CSV: Nome | Localidade ou colunas separadas por tab (Ex.: Nome[TAB]Cidade[TAB]Estado[TAB]Telefone).</small>
+                </div>
+                <div id="technician-mapping" class="mapping-panel hidden">
+                    <h3>Mapear colunas (técnicos)</h3>
+                    <p>Selecione qual coluna corresponde a cada campo:</p>
+                    <label>Nome: <select id="technician-map-name"></select></label>
+                    <label>Cidade/Estado: <select id="technician-map-locality"></select></label>
+                    <label>Endereço: <select id="technician-map-address"></select></label>
+                    <label>Telefone: <select id="technician-map-phone"></select></label>
+                    <div class="mapping-actions">
+                        <button type="button" id="technician-mapping-confirm" class="secondary-btn">Confirmar importação</button>
+                        <button type="button" id="technician-mapping-cancel" class="secondary-btn">Cancelar</button>
+                    </div>
+                </div>
+            </form>
+
+            <form id="store-form" class="panel">
+                <h2>Nova loja</h2>
+                <input type="hidden" id="store-edit-id" value="">
+                <label>
+                    Nome
+                    <input id="store-name" type="text" placeholder="Ex.: Loja Centro" required>
+                </label>
+                <label>
+                    Localidade
+                    <input id="store-locality" type="text" placeholder="Ex.: Campinas, SP" required>
+                </label>
+                <label>
+                    Endereço
+                    <input id="store-address" type="text" placeholder="Ex.: Rua B, 456">
+                </label>
+                <label>
+                    Número
+                    <input id="store-number" type="text" placeholder="Ex.: (62) 99999-9999">
+                </label>
+                <div class="form-actions">
+                    <button type="submit">Adicionar loja</button>
+                    <button type="button" id="store-cancel-edit" class="secondary-btn hidden">Cancelar</button>
+                </div>
+                <div class="import-box">
+                    <label for="store-batch-input">Adicionar várias lojas</label>
+                    <textarea id="store-batch-input" rows="5" placeholder="Ex.: Loja Centro | São Paulo, SP&#10;Loja Norte | Campinas, SP"></textarea>
+                    <button type="button" id="store-batch-btn" class="secondary-btn">Adicionar lista</button>
+                    <small>Cole direto do Excel/CSV: Nome | Localidade ou colunas separadas por tab (Ex.: Nome[TAB]Cidade[TAB]Estado[TAB]Telefone).</small>
+                </div>
+                <div id="store-mapping" class="mapping-panel hidden">
+                    <h3>Mapear colunas (lojas)</h3>
+                    <p>Selecione qual coluna corresponde a cada campo:</p>
+                    <label>Nome: <select id="store-map-name"></select></label>
+                    <label>Cidade/Estado: <select id="store-map-locality"></select></label>
+                    <label>Endereço: <select id="store-map-address"></select></label>
+                    <label>Telefone: <select id="store-map-phone"></select></label>
+                    <label>Número: <select id="store-map-number"></select></label>
+                    <div class="mapping-actions">
+                        <button type="button" id="store-mapping-confirm" class="secondary-btn">Confirmar importação</button>
+                        <button type="button" id="store-mapping-cancel" class="secondary-btn">Cancelar</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section class="lists-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Técnicos</h2>
+                    <span id="technician-count">0</span>
+                </div>
+                <ul id="technician-list" class="item-list"></ul>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Lojas</h2>
+                    <span id="store-count">0</span>
+                </div>
+                <ul id="store-list" class="item-list"></ul>
+            </div>
+        </section>
+
+        <section class="panel results-panel">
+            <div class="panel-header">
+                <h2>Relação técnico × loja</h2>
+                <p>Distância e tempo estimado de deslocamento</p>
+            </div>
+            <div id="results" class="results-table"></div>
+        </section>
+    </main>
+
+    <script src="main.js"></script>
+</body>
+</html>
